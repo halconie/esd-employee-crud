@@ -1,0 +1,37 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/employee_db}
+    username: ${DB_USER:esd}
+    password: ${DB_PASSWORD:esd}
+  jpa:
+    hibernate:
+      # The schema is owned by database/create_tables.sql + alter_tables.sql.
+      # Hibernate only checks that the entities match it, and refuses to start if not.
+      ddl-auto: validate
+    open-in-view: false
+  sql:
+    init:
+      mode: never
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: openid, profile, email
+            # Pinned to the frontend origin: the browser reaches Spring through the Vite proxy,
+            # and this must match the redirect URI registered in Google Cloud Console.
+            redirect-uri: ${FRONTEND_URL:http://localhost:5173}/login/oauth2/code/{registrationId}
+
+app:
+  upload-dir: ${UPLOAD_DIR:./uploads}                  # photographs live here, NOT in the database
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  admin-emails: ${ADMIN_EMAILS:}                        # comma-separated Google accounts with the ADMIN role
